@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     Int            @id @default(autoincrement())
+  name                   String         @db.VarChar(120)
+  email                  String         @unique @db.VarChar(255)
+  password               String         @db.VarChar(255)
+  role                   String         @default("ADMIN") @db.VarChar(50)
+  isActive               Boolean        @default(true)
+  deactivatedAt          DateTime?
+  phone                  String?        @db.VarChar(30)
+  designation            String?        @db.VarChar(100)
+  tokenVersion           Int            @default(1)
+  canCreateLeads         Boolean        @default(true)
+  canEditLeads           Boolean        @default(true)
+  canDeleteLeads         Boolean        @default(false)
+  canConvertLeads        Boolean        @default(false)
+  canCreateProjects      Boolean        @default(false)
+  canEditProjects        Boolean        @default(true)
+  canDeleteProjects      Boolean        @default(false)
+  canManageTasks         Boolean        @default(true)
+  canManageActivities    Boolean        @default(true)
+  canUploadAttachments   Boolean        @default(true)
+  canDeleteAttachments   Boolean        @default(false)
+  canExportData          Boolean        @default(false)
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  assignedLeads          Lead[]         @relation("LeadAssignedTo")
+  createdLeads           Lead[]         @relation("LeadCreatedBy")
+  updatedLeads           Lead[]         @relation("LeadUpdatedBy")
+  assignedProjects       Project[]      @relation("ProjectAssignedTo")
+  createdProjects        Project[]      @relation("ProjectCreatedBy")
+  updatedProjects        Project[]      @relation("ProjectUpdatedBy")
+  assignedTasks          Task[]         @relation("TaskAssignedTo")
+  createdTasks           Task[]         @relation("TaskCreatedBy")
+  updatedTasks           Task[]         @relation("TaskUpdatedBy")
+  activities             LeadActivity[] @relation("ActivityCreatedBy")
+  updatedActivities      LeadActivity[] @relation("ActivityUpdatedBy")
+  notifications          Notification[]
+  attachments            Attachment[]
+}
+
+model Lead {
+  id                Int       @id @default(autoincrement())
+  leadName          String    @db.VarChar(150)
+  companyName       String?   @db.VarChar(150)
+  email             String    @db.VarChar(255)
+  mobile            String    @db.VarChar(30)
+  interestedService String    @db.VarChar(150)
+  source            String    @default("Website") @db.VarChar(50)
+  estimatedBudget   Decimal?  @db.Decimal(12, 2)
+  followUpDate      DateTime?
+  status            String    @default("New") @db.VarChar(50)
+  description       String?   @db.Text
+  assignedToId      Int?
+  assignedTo        User?     @relation("LeadAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById       Int?
+  createdBy         User?     @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById       Int?
+  updatedBy         User?     @relation("LeadUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  project     Project?
+  activities  LeadActivity[]
+  attachments Attachment[]
+
+  @@index([status])
+  @@index([source])
+  @@index([email])
+  @@index([followUpDate])
+  @@index([createdAt])
+  @@index([assignedToId])
+}
+
+model Project {
+  id          Int       @id @default(autoincrement())
+  projectName String    @db.VarChar(200)
+  clientName  String    @db.VarChar(150)
+  companyName String?   @db.VarChar(150)
+  clientEmail String    @db.VarChar(255)
+  clientPhone String    @db.VarChar(30)
+  description String?   @db.Text
+  budget      Decimal?  @db.Decimal(12, 2)
+  startDate   DateTime?
+  deadline    DateTime?
+  status      String    @default("Planning") @db.VarChar(50)
+  priority    String    @default("Medium") @db.VarChar(30)
+  progress     Int          @default(0)
+  leadId       Int?         @unique
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  assignedToId Int?
+  assignedTo   User?        @relation("ProjectAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  Int?
+  createdBy    User?        @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  Int?
+  updatedBy    User?        @relation("ProjectUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  tasks        Task[]
+  attachments  Attachment[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([status])
+  @@index([priority])
+  @@index([deadline])
+  @@index([createdAt])
+  @@index([assignedToId])
+}
+
+model LeadActivity {
+  id               Int       @id @default(autoincrement())
+  leadId           Int
+  lead             Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId           Int?
+  user             User?     @relation("ActivityCreatedBy", fields: [userId], references: [id], onDelete: SetNull)
+  updatedById      Int?
+  updatedBy        User?     @relation("ActivityUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  type             String    @db.VarChar(30)
+  title            String    @db.VarChar(200)
+  description      String?   @db.Text
+  activityDate     DateTime  @default(now())
+  nextFollowUpDate DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([leadId, activityDate])
+  @@index([nextFollowUpDate])
+}
+
+model Task {
+  id           Int       @id @default(autoincrement())
+  projectId    Int
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignedToId Int?
+  assignedTo   User?     @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  Int?
+  createdBy    User?     @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  Int?
+  updatedBy    User?     @relation("TaskUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  title        String    @db.VarChar(200)
+  description  String?   @db.Text
+  status       String    @default("To Do") @db.VarChar(30)
+  priority     String    @default("Medium") @db.VarChar(30)
+  startDate    DateTime?
+  dueDate      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+  @@index([priority])
+  @@index([dueDate])
+  @@index([createdAt])
+  @@index([assignedToId])
+}
+
+model Notification {
+  id          Int       @id @default(autoincrement())
+  type        String    @db.VarChar(50)
+  title       String    @db.VarChar(200)
+  message     String    @db.Text
+  entityType  String    @db.VarChar(30)
+  entityId    Int
+  linkPath    String?   @db.VarChar(255)
+  targetDate  DateTime
+  reminderKey String    @unique @db.VarChar(150)
+  isRead      Boolean   @default(false)
+  readAt      DateTime?
+  userId      Int?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isRead, createdAt])
+  @@index([userId, isRead, createdAt])
+  @@index([type])
+  @@index([entityType, entityId])
+}
+
+model Attachment {
+  id              Int      @id @default(autoincrement())
+  originalName    String   @db.VarChar(255)
+  storedName      String   @unique @db.VarChar(255)
+  mimeType        String   @db.VarChar(120)
+  extension       String   @db.VarChar(20)
+  sizeBytes       Int
+  storageProvider String   @default("LOCAL") @db.VarChar(30)
+  storageKey      String   @unique @db.VarChar(500)
+  leadId          Int?
+  lead            Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  projectId       Int?
+  project         Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedById    Int?
+  uploadedBy      User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+
+  @@index([leadId, createdAt])
+  @@index([projectId, createdAt])
+}
+
+model SystemSetting {
+  id                             Int      @id @default(autoincrement())
+  settingKey                     String   @unique @default("DEFAULT") @db.VarChar(30)
+  companyName                    String   @default("Lead & Project Management System") @db.VarChar(150)
+  companyEmail                   String?  @db.VarChar(255)
+  companyPhone                   String?  @db.VarChar(30)
+  companyAddress                 String?  @db.VarChar(500)
+  companyLogoKey                 String?  @db.VarChar(500)
+  currencyCode                   String   @default("INR") @db.VarChar(10)
+  currencySymbol                 String   @default("₹") @db.VarChar(10)
+  currencyLocale                 String   @default("en-IN") @db.VarChar(20)
+  dateFormat                     String   @default("MMM DD, YYYY") @db.VarChar(30)
+  notificationsEnabled           Boolean  @default(true)
+  reminderWindowDays             Int      @default(3)
+  schedulerIntervalMinutes       Int      @default(15)
+  enableLeadUpcomingReminders    Boolean  @default(true)
+  enableLeadOverdueReminders     Boolean  @default(true)
+  enableProjectDeadlineReminders Boolean  @default(true)
+  enableTaskUpcomingReminders    Boolean  @default(true)
+  enableTaskOverdueReminders     Boolean  @default(true)
+  appTitle                       String   @default("LPMS Admin") @db.VarChar(80)
+  defaultPageSize                Int      @default(10)
+  createdAt                      DateTime @default(now())
+  updatedAt                      DateTime @updatedAt
+}
