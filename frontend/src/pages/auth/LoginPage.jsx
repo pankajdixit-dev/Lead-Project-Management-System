@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Layers, Lock, Mail, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import loginBg from '../../assets/login-bg.svg';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -44,21 +45,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
+    <div
+      className="relative min-h-screen flex items-center justify-center bg-indigo-950 bg-cover bg-center bg-no-repeat px-4 py-12 overflow-hidden"
+      style={{ backgroundImage: `url(${loginBg})` }}
+    >
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900/15 via-indigo-950/20 to-slate-950/35"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 w-full max-w-md">
+        <div className="mb-7 text-center">
+          <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-white shadow-lg shadow-indigo-950/30 backdrop-blur-md">
             <Layers className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow">
             Lead & Project Management
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-sky-100/90">
             Sign in with your account credentials to continue
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+        <div className="rounded-2xl border border-white/40 bg-white/95 p-6 sm:p-8 shadow-2xl shadow-slate-950/40 backdrop-blur-xl">
           {error && (
             <div
               role="alert"
@@ -133,8 +142,8 @@ export default function LoginPage() {
           </form>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Administrator access only. Protected by JWT authentication.
+        <p className="mt-6 text-center text-xs text-slate-300/80">
+          Role-based access control. Protected by JWT authentication.
         </p>
       </div>
     </div>
