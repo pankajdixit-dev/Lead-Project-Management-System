@@ -18,7 +18,7 @@ const app = express();
 
 const allowedOrigins = config.frontendUrl
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(

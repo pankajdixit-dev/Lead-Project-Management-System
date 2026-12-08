@@ -2,8 +2,12 @@ import axios from 'axios';
 
 const TOKEN_KEY = 'lpms_token';
 
+const PRODUCTION_API_URL = 'https://lead-project-management-system.onrender.com/api';
+const DEFAULT_API_URL = import.meta.env.DEV ? 'http://localhost:5000/api' : PRODUCTION_API_URL;
+const resolvedBaseUrl = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: resolvedBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
